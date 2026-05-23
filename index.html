@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interferencia de Ondas | Laboratorio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;500;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060f;--surface:#080d1e;--surface2:#0d1328;--surface3:#121933;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#dde4f5;--muted:#6a7a9e;--dim:#3a4568;
+  --cyan:#00f0ff;--cyan2:#00bcd4;--mint:#05ffa1;--pink:#ff2d78;
+  --orange:#ff7043;--yellow:#ffe500;--violet:#9b59f5;
+  --r:14px;--rs:8px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden}
+
+/* ─── AMBIENT ─── */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 15% 10%,rgba(0,240,255,.055) 0%,transparent 65%),
+    radial-gradient(ellipse 40% 35% at 85% 85%,rgba(155,89,245,.04) 0%,transparent 60%),
+    radial-gradient(ellipse 30% 25% at 50% 50%,rgba(5,255,161,.025) 0%,transparent 55%)
+}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,240,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.025) 1px,transparent 1px);
+  background-size:60px 60px
+}
+
+/* ─── TOPBAR ─── */
+.topbar{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:56px;background:rgba(4,6,15,.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
+.brand-icon{width:30px;height:30px;position:relative;flex-shrink:0}
+.brand-icon svg{width:100%;height:100%}
+.brand strong{font-size:.85rem;font-weight:700;letter-spacing:.03em}
+.brand small{font-size:.65rem;color:var(--muted);display:block;font-family:'JetBrains Mono',monospace}
+.nav{display:flex;gap:.1rem;align-items:center}
+.nav a{text-decoration:none;color:var(--muted);font-size:.75rem;font-weight:500;padding:.3rem .7rem;border-radius:999px;transition:all .2s;letter-spacing:.04em}
+.nav a:hover{color:var(--cyan);background:rgba(0,240,255,.08)}
+.btn-pdf{background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.25);color:var(--cyan);
+  font-size:.72rem;font-weight:700;padding:.3rem .9rem;border-radius:999px;cursor:pointer;
+  letter-spacing:.06em;transition:all .2s;font-family:'JetBrains Mono',monospace}
+.btn-pdf:hover{background:rgba(0,240,255,.2);border-color:var(--cyan)}
+
+/* ─── LAYOUT ─── */
+.page{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:5rem 2rem}
+.page+.page{border-top:1px solid var(--border)}
+
+/* ─── HERO ─── */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;min-height:90vh}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--cyan);margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.eyebrow::before{content:'';display:block;width:18px;height:1px;background:var(--cyan)}
+h1{font-size:clamp(2rem,4.2vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:1.2rem;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--cyan)}
+.lead{font-size:1rem;color:var(--muted);max-width:45ch;margin-bottom:2rem;line-height:1.8}
+.tag-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:2rem}
+.tag{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.25rem .6rem;
+  border-radius:4px;border:1px solid var(--border2);color:var(--muted);letter-spacing:.06em}
+.tag.hi{border-color:rgba(0,240,255,.3);color:var(--cyan);background:rgba(0,240,255,.05)}
+.team-box{border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;display:inline-block}
+.team-tab{background:var(--surface2);padding:.3rem .8rem;font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;color:var(--dim);border-bottom:1px solid var(--border);letter-spacing:.08em}
+.team-list{padding:.5rem .8rem;font-size:.8rem;color:var(--muted);line-height:1.9}
+
+/* ─── SECTION HEADERS ─── */
+h2{font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.8rem}
+h3{font-size:1.05rem;font-weight:700;margin-bottom:.4rem;letter-spacing:-.01em}
+p{color:var(--muted);margin-bottom:.85rem;line-height:1.8}
+
+/* ─── CARDS ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem}
+.card-accent{border-top:2px solid var(--cyan)}
+.eq-card{background:rgba(0,240,255,.04);border:1px solid rgba(0,240,255,.2);border-radius:var(--rs);
+  padding:.9rem 1.2rem;margin:1rem 0;font-family:'JetBrains Mono',monospace}
+.eq-card small{display:block;font-size:.65rem;color:var(--muted);letter-spacing:.08em;margin-bottom:.2rem}
+.eq-card strong{font-size:1.05rem;color:var(--cyan);display:block}
+
+/* ─── GRIDS ─── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.theory-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:2rem}
+.theory-card{border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;background:var(--surface);border-top:2px solid}
+.theory-card.c1{border-top-color:var(--cyan)}.theory-card.c1 .tc-tag{color:var(--cyan)}
+.theory-card.c2{border-top-color:var(--mint)}.theory-card.c2 .tc-tag{color:var(--mint)}
+.theory-card.c3{border-top-color:var(--pink)}.theory-card.c3 .tc-tag{color:var(--pink)}
+.theory-card.c4{border-top-color:var(--orange)}.theory-card.c4 .tc-tag{color:var(--orange)}
+.tc-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.mag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.2rem}
+.mag-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:.9rem}
+.mag-item strong{font-family:'JetBrains Mono',monospace;font-size:1.5rem;color:var(--cyan);display:block}
+.mag-item span{font-size:.82rem;color:var(--text);display:block}
+.mag-item small{font-size:.72rem;color:var(--muted);display:block}
+
+/* ─── CONDITIONS ─── */
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.cond{border-radius:var(--r);padding:1.3rem;border:1px solid}
+.cond.con{border-color:rgba(5,255,161,.25);background:rgba(5,255,161,.04)}
+.cond.des{border-color:rgba(255,45,120,.25);background:rgba(255,45,120,.04)}
+.cond span{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.cond.con span{color:var(--mint)}.cond.des span{color:var(--pink)}
+.cond strong{font-family:'JetBrains Mono',monospace;font-size:.95rem;display:block;margin-bottom:.4rem}
+.cond.con strong{color:var(--mint)}.cond.des strong{color:var(--pink)}
+
+/* ─── TABLE ─── */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+thead{background:var(--surface2)}
+th{padding:.8rem 1.2rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.62rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400;border-bottom:1px solid var(--border)}
+td{padding:.7rem 1.2rem;border-bottom:1px solid var(--border);color:var(--muted)}
+td:first-child{color:var(--text);font-weight:600}
+td:nth-child(2){font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--cyan)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+
+/* ─── GLOSSARY ─── */
+.glos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.glos-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:1rem}
+.glos-card h3{font-size:.82rem;margin-bottom:.25rem}
+.glos-card p{font-size:.75rem;margin:0}
+
+/* ─── SIMULATORS ─── */
+.sim-section{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:4rem 2rem;border-top:1px solid var(--border)}
+.sim-header{margin-bottom:2.5rem}
+.sim-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem}
+.sim-body{padding:1.5rem 1.8rem}
+.sim-title{display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem}
+.sim-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;
+  color:var(--cyan);background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.2);
+  padding:.15rem .5rem;border-radius:4px}
+.sim-canvas-wrap{background:#03050e;border-top:1px solid var(--border);overflow:hidden;position:relative}
+.sim-canvas-wrap canvas{display:block;width:100%;height:auto}
+.two-col-sim{display:grid;grid-template-columns:1fr 1fr}
+.two-col-sim .sim-canvas-wrap{border-right:1px solid var(--border);border-top:none}
+.two-col-sim .sim-body{border-top:none}
+
+/* ─── CONTROLS ─── */
+.ctrl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-top:1.2rem}
+.ctrl-grid.single{grid-template-columns:1fr}
+.ctrl-row{display:flex;flex-direction:column;gap:.3rem}
+.ctrl-row label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between}
+.ctrl-row label span{color:var(--cyan)}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:4px}
+select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.35rem .6rem;border-radius:var(--rs);
+  cursor:pointer;width:100%}
+
+/* ─── READOUTS ─── */
+.readout{margin-top:1rem;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--rs);padding:.75rem 1rem;font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}
+.readout .ritem{display:flex;flex-direction:column;gap:.05rem}
+.readout .ritem small{color:var(--dim);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase}
+.readout .ritem strong{color:var(--cyan);font-size:.82rem}
+.readout .ritem strong.good{color:var(--mint)}
+.readout .ritem strong.bad{color:var(--pink)}
+.readout .ritem strong.mid{color:var(--yellow)}
+
+/* ─── DATA CAPTURE ─── */
+.capture-bar{margin-top:1rem;display:flex;gap:.6rem;align-items:center}
+.btn-capture{background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.25);color:var(--cyan);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.06em;
+  padding:.35rem .8rem;border-radius:var(--rs);cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-capture:hover{background:rgba(0,240,255,.2)}
+.btn-export{background:rgba(5,255,161,.08);border:1px solid rgba(5,255,161,.2);color:var(--mint);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.06em;
+  padding:.35rem .8rem;border-radius:var(--rs);cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-export:hover{background:rgba(5,255,161,.16)}
+.capture-count{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted)}
+.data-table-wrap{margin-top:.75rem;max-height:150px;overflow-y:auto;background:#030508;
+  border:1px solid var(--border);border-radius:var(--rs)}
+.data-table-wrap table{font-size:.65rem}
+.data-table-wrap th,.data-table-wrap td{padding:.3rem .7rem}
+
+/* ─── CALCULATOR ─── */
+.calc-section{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:4rem 2rem;border-top:1px solid var(--border)}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2rem}
+.calc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem}
+.calc-card h3{font-size:.9rem;margin-bottom:1rem;color:var(--text);display:flex;align-items:center;gap:.5rem}
+.calc-card h3::before{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+.calc-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:end;margin-bottom:.7rem}
+.calc-input-wrap{display:flex;flex-direction:column;gap:.2rem}
+.calc-input-wrap label{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+input[type=number]{background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:.78rem;padding:.4rem .7rem;border-radius:var(--rs);
+  width:100%;outline:none;transition:border-color .2s}
+input[type=number]:focus{border-color:var(--cyan)}
+.btn-calc{background:var(--cyan);color:#000;font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  font-weight:700;padding:.4rem .8rem;border-radius:var(--rs);border:none;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.btn-calc:hover{filter:brightness(1.15)}
+.calc-result{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);
+  padding:.6rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;margin-top:.4rem;min-height:34px}
+.calc-result strong{color:var(--cyan)}
+
+/* ─── CURIOSIDADES ─── */
+.facts-section{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:4rem 2rem;border-top:1px solid var(--border)}
+.facts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+.fact-card{border:1px solid var(--border);border-radius:var(--r);padding:1.4rem;position:relative;overflow:hidden}
+.fact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.fact-card.f1::before{background:var(--cyan)}
+.fact-card.f2::before{background:var(--mint)}
+.fact-card.f3::before{background:var(--pink)}
+.fact-card.f4::before{background:var(--orange)}
+.fact-card.f5::before{background:var(--violet)}
+.fact-card.f6::before{background:var(--yellow)}
+.fact-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:.5rem}
+.fact-card h3{font-size:.9rem;margin-bottom:.4rem}
+.fact-card p{font-size:.78rem;margin:0}
+.fact-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  padding:.1rem .4rem;border-radius:3px;margin-top:.6rem;letter-spacing:.06em}
+.fact-card.f1 .fact-tag{background:rgba(0,240,255,.1);color:var(--cyan)}
+.fact-card.f2 .fact-tag{background:rgba(5,255,161,.1);color:var(--mint)}
+.fact-card.f3 .fact-tag{background:rgba(255,45,120,.1);color:var(--pink)}
+.fact-card.f4 .fact-tag{background:rgba(255,112,67,.1);color:var(--orange)}
+.fact-card.f5 .fact-tag{background:rgba(155,89,245,.1);color:var(--violet)}
+.fact-card.f6 .fact-tag{background:rgba(255,229,0,.1);color:var(--yellow)}
+
+/* ─── NOTE BOX ─── */
+.note{background:var(--surface2);border-left:3px solid var(--cyan);border-radius:0 var(--rs) var(--rs) 0;
+  padding:.9rem 1.2rem;margin-top:1.5rem;font-size:.85rem;display:flex;gap:.8rem}
+.note strong{color:var(--cyan);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+
+/* ─── FOOTER ─── */
+.footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:1.2rem 2rem;
+  display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+/* ─── PDF PRINT MODAL ─── */
+.pdf-modal-bg{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(10px);align-items:center;justify-content:center}
+.pdf-modal-bg.open{display:flex}
+.pdf-modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);
+  padding:2rem;max-width:460px;width:90%}
+.pdf-modal h3{font-size:1.1rem;margin-bottom:.5rem}
+.pdf-modal p{font-size:.82rem;margin-bottom:1.2rem}
+.pdf-btn-row{display:flex;gap:.7rem;flex-wrap:wrap}
+.pdf-btn-row button{flex:1;padding:.55rem 1rem;border-radius:var(--rs);font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:all .2s;border:none}
+.pdf-confirm{background:var(--cyan);color:#000}
+.pdf-cancel{background:var(--surface2);color:var(--muted);border:1px solid var(--border2)!important}
+.pdf-confirm:hover{filter:brightness(1.1)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:800px){
+  .hero{grid-template-columns:1fr}
+  .hero .hero-canvas-side{display:none}
+  .split,.theory-grid,.cond-grid,.two-col-sim,.calc-grid,.facts-grid,.glos-grid{grid-template-columns:1fr}
+  .mag-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:0 1rem}
+  .page,.sim-section,.calc-section,.facts-section{padding:3rem 1rem}
+  .nav a{display:none}
+}
+@media print{
+  .topbar,.ambient,.grid-bg,.capture-bar,.btn-pdf,.pdf-modal-bg{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .page,.sim-section,.calc-section,.facts-section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<!-- PDF MODAL -->
+<div class="pdf-modal-bg" id="pdfModal">
+  <div class="pdf-modal">
+    <h3>Descargar cuadernillo como PDF</h3>
+    <p>Se abrirá el diálogo de impresión del navegador. Selecciona <strong>Guardar como PDF</strong> como destino. Para mejor resultado, activa "Gráficos de fondo" en las opciones.</p>
+    <div class="pdf-btn-row">
+      <button class="pdf-confirm" onclick="doPrint()">Imprimir / Guardar PDF</button>
+      <button class="pdf-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a class="brand" href="#portada">
+    <span class="brand-icon"><svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="15" cy="15" r="13" stroke="#00f0ff" stroke-width="1.5"/>
+      <path d="M2 15 Q8 8 15 15 Q22 22 28 15" stroke="#00f0ff" stroke-width="1.5" fill="none"/>
+      <circle cx="15" cy="15" r="2.5" fill="#00f0ff"/>
+    </svg></span>
+    <span><strong>Interferencia de Ondas</strong><small>LABORATORIO INTERACTIVO PRO</small></span>
+  </a>
+  <nav class="nav">
+    <a href="#concepto">Concepto</a>
+    <a href="#teoria">Teoría</a>
+    <a href="#simulaciones">Simulaciones</a>
+    <a href="#calculadora">Calculadora</a>
+    <a href="#curiosidades">Datos</a>
+    <a href="#formulas">Fórmulas</a>
+  </nav>
+  <button class="btn-pdf" onclick="openModal()">⬇ PDF</button>
+</header>
+
+<main>
+<!-- ════════════════ HERO ════════════════ -->
+<section class="page hero" id="portada">
+  <div>
+    <p class="eyebrow">Física ondulatoria · Espacio, tiempo y fase</p>
+    <h1>Cuando dos ondas se encuentran, el espacio <em>dibuja un patrón.</em></h1>
+    <p class="lead">Cuadernillo interactivo con simulaciones avanzadas, calculadoras y captura de datos sobre interferencia de ondas.</p>
+    <div class="tag-row">
+      <span class="tag hi">Superposición</span>
+      <span class="tag hi">Interferencia</span>
+      <span class="tag">Coherencia</span>
+      <span class="tag">Difracción</span>
+      <span class="tag">Onda estacionaria</span>
+    </div>
+    <div class="team-box">
+      <div class="team-tab">// EQUIPO</div>
+      <div class="team-list">Mariana Alzate · Manuela Foronda<br>Camila Marín · Eddier Bohórquez</div>
+    </div>
+  </div>
+  <div class="hero-canvas-side">
+    <canvas id="heroCanvas" width="500" height="420"></canvas>
+  </div>
+</section>
+
+<!-- ════════════════ CONCEPTO ════════════════ -->
+<section class="page split" id="concepto">
+  <div>
+    <p class="eyebrow">01 · Idea central</p>
+    <h2>Interferencia: suma de perturbaciones</h2>
+    <p>La interferencia ocurre cuando dos o más ondas coinciden en el mismo punto del espacio al mismo tiempo. La perturbación total se obtiene sumando las ondas originales: el principio de superposición.</p>
+    <div class="eq-card"><small>PRINCIPIO DE SUPERPOSICIÓN</small><strong>ψ<sub>R</sub> = ψ<sub>1</sub> + ψ<sub>2</sub></strong></div>
+    <p>Si las fuentes son coherentes (misma frecuencia, desfase constante), el patrón resultante es estacionario: regiones fijas de refuerzo (antinodos) y de cancelación (nodos).</p>
+    <div class="cond-grid">
+      <div class="cond con"><span>Constructiva</span><strong>|r₁ − r₂| = nλ</strong><p style="font-size:.8rem">Cresta con cresta → amplitud máxima.</p></div>
+      <div class="cond des"><span>Destructiva</span><strong>|r₁ − r₂| = (2n+1)λ/2</strong><p style="font-size:.8rem">Cresta con valle → cancelación.</p></div>
+    </div>
+  </div>
+  <aside class="card card-accent">
+    <h3>Del cuaderno base</h3>
+    <ul style="padding-left:1.2rem;margin-top:.5rem">
+      <li style="color:var(--muted);font-size:.88rem;margin-bottom:.4rem">Fuentes coherentes: misma frecuencia y desfase constante.</li>
+      <li style="color:var(--muted);font-size:.88rem;margin-bottom:.4rem">Diferencia de caminos: Δr = |r₁ − r₂|.</li>
+      <li style="color:var(--muted);font-size:.88rem;margin-bottom:.4rem">Zonas de refuerzo = superficies ventrales (antinodales).</li>
+      <li style="color:var(--muted);font-size:.88rem;margin-bottom:.4rem">Zonas de cancelación = superficies nodales.</li>
+      <li style="color:var(--muted);font-size:.88rem">La amplitud resultante: A<sub>R</sub> = √(A₁²+A₂²+2A₁A₂cosδ).</li>
+    </ul>
+    <div class="note"><strong>KEY&nbsp;</strong><span>Δr/λ determina todo: si es entero → constructiva; si es semientero → destructiva.</span></div>
+  </aside>
+</section>
+
+<!-- ════════════════ TEORÍA ════════════════ -->
+<section class="page" id="teoria">
+  <div class="split">
+    <div>
+      <p class="eyebrow">02 · Teoría base</p>
+      <h2>El movimiento ondulatorio</h2>
+      <p>Una onda es una perturbación que propaga energía sin transportar materia. La ecuación maestra describe cómo varía la perturbación con posición y tiempo.</p>
+      <div class="eq-card"><small>ONDA VIAJERA</small><strong>y(x,t) = A·sen(kx − ωt + φ)</strong></div>
+      <div class="eq-card"><small>NÚMERO DE ONDA</small><strong>k = 2π/λ</strong></div>
+      <div class="eq-card"><small>DESFASE POR CAMINO</small><strong>δ = k·(r₁ − r₂) = 2π·Δr/λ</strong></div>
+    </div>
+    <aside class="card">
+      <h3>Magnitudes clave</h3>
+      <div class="mag-grid">
+        <div class="mag-item"><strong>A</strong><span>Amplitud</span><small>Desplazamiento máximo</small></div>
+        <div class="mag-item"><strong>λ</strong><span>Long. de onda</span><small>Distancia entre crestas</small></div>
+        <div class="mag-item"><strong>f</strong><span>Frecuencia</span><small>Ciclos por segundo (Hz)</small></div>
+        <div class="mag-item"><strong>T</strong><span>Período</span><small>T = 1/f</small></div>
+        <div class="mag-item"><strong>v</strong><span>Velocidad</span><small>v = λ·f</small></div>
+        <div class="mag-item"><strong>φ</strong><span>Fase inicial</span><small>Estado en t=0</small></div>
+      </div>
+    </aside>
+  </div>
+  <div class="theory-grid">
+    <article class="theory-card c1"><span class="tc-tag">Transversal</span><h3>Vibración perpendicular</h3><p>Las partículas vibran ⊥ a la dirección de propagación. Ejemplo: onda en cuerda.</p></article>
+    <article class="theory-card c2"><span class="tc-tag">Longitudinal</span><h3>Compresión y rarefacción</h3><p>Las partículas vibran ∥ a la propagación. El sonido en el aire es longitudinal.</p></article>
+    <article class="theory-card c3"><span class="tc-tag">Viajera</span><h3>El patrón se desplaza</h3><p>y(x,t) = A·sen(kx−ωt+φ). La perturbación avanza conservando su forma.</p></article>
+    <article class="theory-card c4"><span class="tc-tag">Estacionaria</span><h3>Nodos fijos</h3><p>y = 2A·sen(kx)·cos(ωt). Dos ondas iguales en sentidos opuestos.</p></article>
+  </div>
+</section>
+
+<!-- ════════════════ SIMULACIONES ════════════════ -->
+<section class="sim-section" id="simulaciones">
+  <div class="sim-header">
+    <p class="eyebrow">03 · Laboratorio visual</p>
+    <h2>Simulaciones interactivas</h2>
+    <p style="max-width:55ch">Controles en tiempo real, lecturas numéricas precisas y captura de datos para análisis posterior.</p>
+  </div>
+
+  <!-- SIM A: SUPERPOSICIÓN 1D -->
+  <article class="sim-card">
+    <div class="sim-body">
+      <div class="sim-title"><span class="sim-num">SIM·A</span><h3>Superposición en una línea</h3></div>
+      <p style="font-size:.85rem">Dos ondas sinusoidales se propagan en la misma dirección. Ajusta amplitudes, longitud de onda y desfase para observar interferencia constructiva, destructiva y todos los estados intermedios.</p>
+      <div class="ctrl-grid">
+        <div class="ctrl-row"><label>Amplitud A₁ <span id="v_amp1">60</span></label><input type="range" id="amp1" min="10" max="90" value="60" oninput="document.getElementById('v_amp1').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Amplitud A₂ <span id="v_amp2">45</span></label><input type="range" id="amp2" min="10" max="90" value="45" oninput="document.getElementById('v_amp2').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Desfase φ (×π/100) <span id="v_phase">190</span></label><input type="range" id="phase" min="0" max="628" value="190" oninput="document.getElementById('v_phase').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Longitud de onda λ <span id="v_lam1">95</span> px</label><input type="range" id="lambda1d" min="45" max="180" value="95" oninput="document.getElementById('v_lam1').textContent=this.value"></div>
+      </div>
+      <div class="readout" id="readA">
+        <div class="ritem"><small>A₁</small><strong id="ra_A1">60</strong></div>
+        <div class="ritem"><small>A₂</small><strong id="ra_A2">45</strong></div>
+        <div class="ritem"><small>Aᴿ (teórico)</small><strong id="ra_AR">—</strong></div>
+        <div class="ritem"><small>Desfase δ</small><strong id="ra_delta">—</strong></div>
+        <div class="ritem"><small>Tipo</small><strong id="ra_type">—</strong></div>
+        <div class="ritem"><small>λ (px)</small><strong id="ra_lam">95</strong></div>
+      </div>
+      <div class="capture-bar">
+        <button class="btn-capture" onclick="captureA()">📋 Capturar medición</button>
+        <button class="btn-export" onclick="exportCSV('A')">⬇ CSV</button>
+        <span class="capture-count" id="countA">0 muestras</span>
+      </div>
+      <div class="data-table-wrap" id="dtA" style="display:none">
+        <table><thead><tr><th>#</th><th>A₁</th><th>A₂</th><th>Aᴿ</th><th>δ (rad)</th><th>λ</th><th>Tipo</th></tr></thead>
+        <tbody id="dtbA"></tbody></table>
+      </div>
+    </div>
+    <div class="sim-canvas-wrap"><canvas id="waveCanvas" width="900" height="260"></canvas></div>
+  </article>
+
+  <!-- SIM B: DOS FUENTES 2D -->
+  <article class="sim-card two-col-sim">
+    <div class="sim-canvas-wrap">
+      <canvas id="fieldCanvas" width="560" height="500"></canvas>
+    </div>
+    <div class="sim-body">
+      <div class="sim-title"><span class="sim-num">SIM·B</span><h3>Dos fuentes puntuales 2D</h3></div>
+      <p style="font-size:.85rem">Mapa de intensidad de interferencia en 2D. Haz clic en el campo para colocar el sensor P y analizar la interferencia en ese punto. Observa hipérbolas de máximos y mínimos.</p>
+      <div class="ctrl-grid single">
+        <div class="ctrl-row"><label>Separación fuentes d <span id="v_gap">230</span> px</label><input type="range" id="sourceGap" min="80" max="380" value="230" oninput="document.getElementById('v_gap').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Longitud de onda λ <span id="v_lam2">50</span> px</label><input type="range" id="lambda2d" min="20" max="90" value="50" oninput="document.getElementById('v_lam2').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Contraste <span id="v_con">88</span></label><input type="range" id="contrast" min="30" max="130" value="88" oninput="document.getElementById('v_con').textContent=this.value"></div>
+        <div class="ctrl-row">
+          <label>Modo <span></span></label>
+          <select id="fieldMode"><option value="live">Animado</option><option value="static">Estático (patrón fijo)</option></select>
+        </div>
+      </div>
+      <div class="readout" id="sensorPanel">
+        <div class="ritem"><small>Punto P</small><strong>Clic en el campo</strong></div>
+      </div>
+      <div class="capture-bar">
+        <button class="btn-capture" onclick="captureB()">📋 Capturar punto P</button>
+        <button class="btn-export" onclick="exportCSV('B')">⬇ CSV</button>
+        <span class="capture-count" id="countB">0 muestras</span>
+      </div>
+      <div class="data-table-wrap" id="dtB" style="display:none">
+        <table><thead><tr><th>#</th><th>x</th><th>y</th><th>Δr</th><th>Δr/λ</th><th>Tipo</th></tr></thead>
+        <tbody id="dtbB"></tbody></table>
+      </div>
+    </div>
+  </article>
+
+  <!-- SIM C: BOCINAS AVANZADA -->
+  <article class="sim-card">
+    <div class="sim-body">
+      <div class="sim-title"><span class="sim-num">SIM·C</span><h3>Bocinas en fase — Patrón de intensidad</h3></div>
+      <p style="font-size:.85rem">Dos bocinas separadas a distancia d emiten la misma frecuencia en fase. El gráfico polar muestra la intensidad angular. Calcula posición de todos los mínimos y máximos.</p>
+      <div class="ctrl-grid">
+        <div class="ctrl-row"><label>Frecuencia f <span id="v_freq">800</span> Hz</label><input type="range" id="freq" min="100" max="2000" step="10" value="800" oninput="document.getElementById('v_freq').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Separación d <span id="v_spkD">1.25</span> m</label><input type="range" id="speakerD" min="0.3" max="3.5" step="0.05" value="1.25" oninput="document.getElementById('v_spkD').textContent=(+this.value).toFixed(2)"></div>
+        <div class="ctrl-row"><label>Distancia observador x <span id="v_spkX">2.5</span> m</label><input type="range" id="listenerX" min="0.5" max="5" step="0.05" value="2.5" oninput="document.getElementById('v_spkX').textContent=(+this.value).toFixed(2)"></div>
+        <div class="ctrl-row"><label>Vista <span></span></label><select id="speakerView"><option value="scene">Escena + perfil</option><option value="polar">Patrón polar</option><option value="both">Ambos</option></select></div>
+      </div>
+      <div class="readout" id="readC">
+        <div class="ritem"><small>λ</small><strong id="rc_lam">—</strong></div>
+        <div class="ritem"><small>d/λ</small><strong id="rc_ratio">—</strong></div>
+        <div class="ritem"><small>1er mínimo (y)</small><strong id="rc_min1">—</strong></div>
+        <div class="ritem"><small>1er máximo lat. (y)</small><strong id="rc_max1">—</strong></div>
+        <div class="ritem"><small>Nº mínimos visibles</small><strong id="rc_nmin">—</strong></div>
+      </div>
+      <div class="capture-bar">
+        <button class="btn-capture" onclick="captureC()">📋 Capturar configuración</button>
+        <button class="btn-export" onclick="exportCSV('C')">⬇ CSV</button>
+        <span class="capture-count" id="countC">0 muestras</span>
+      </div>
+      <div class="data-table-wrap" id="dtC" style="display:none">
+        <table><thead><tr><th>#</th><th>f (Hz)</th><th>d (m)</th><th>λ (cm)</th><th>d/λ</th><th>Min1 (m)</th></tr></thead>
+        <tbody id="dtbC"></tbody></table>
+      </div>
+    </div>
+    <div class="sim-canvas-wrap"><canvas id="speakerCanvas" width="900" height="320"></canvas></div>
+  </article>
+
+  <!-- SIM D: ONDA ESTACIONARIA (NUEVA) -->
+  <article class="sim-card">
+    <div class="sim-body">
+      <div class="sim-title"><span class="sim-num">SIM·D</span><h3>Onda estacionaria — Armónicos en cuerda</h3></div>
+      <p style="font-size:.85rem">Dos ondas idénticas viajando en sentidos opuestos se superponen para crear una onda estacionaria. Selecciona el armónico y observa nodos y antinodos.</p>
+      <div class="ctrl-grid">
+        <div class="ctrl-row"><label>Armónico n <span id="v_harm">1</span></label><input type="range" id="harmonic" min="1" max="8" step="1" value="1" oninput="document.getElementById('v_harm').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Amplitud A <span id="v_hamp">50</span></label><input type="range" id="hamp" min="10" max="80" value="50" oninput="document.getElementById('v_hamp').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Velocidad de cuerda v (m/s) <span id="v_vel">80</span></label><input type="range" id="vel" min="20" max="200" value="80" oninput="document.getElementById('v_vel').textContent=this.value"></div>
+        <div class="ctrl-row"><label>Longitud L <span id="v_len">1.00</span> m</label><input type="range" id="cLen" min="0.5" max="3" step="0.05" value="1" oninput="document.getElementById('v_len').textContent=(+this.value).toFixed(2)"></div>
+      </div>
+      <div class="readout" id="readD">
+        <div class="ritem"><small>Armónico n</small><strong id="rd_n">1</strong></div>
+        <div class="ritem"><small>λₙ</small><strong id="rd_lam">—</strong></div>
+        <div class="ritem"><small>fₙ (Hz)</small><strong id="rd_fn">—</strong></div>
+        <div class="ritem"><small>Nodos</small><strong id="rd_nodes">—</strong></div>
+        <div class="ritem"><small>Antinodos</small><strong id="rd_anodes">—</strong></div>
+        <div class="ritem"><small>Ecuación</small><strong id="rd_eq">—</strong></div>
+      </div>
+      <div class="capture-bar">
+        <button class="btn-capture" onclick="captureD()">📋 Capturar armónico</button>
+        <button class="btn-export" onclick="exportCSV('D')">⬇ CSV</button>
+        <span class="capture-count" id="countD">0 muestras</span>
+      </div>
+      <div class="data-table-wrap" id="dtD" style="display:none">
+        <table><thead><tr><th>#</th><th>n</th><th>L (m)</th><th>v (m/s)</th><th>λₙ (m)</th><th>fₙ (Hz)</th><th>Nodos</th></tr></thead>
+        <tbody id="dtbD"></tbody></table>
+      </div>
+    </div>
+    <div class="sim-canvas-wrap"><canvas id="standingCanvas" width="900" height="260"></canvas></div>
+  </article>
+</section>
+
+<!-- ════════════════ CALCULADORA ════════════════ -->
+<section class="calc-section" id="calculadora">
+  <div class="sim-header">
+    <p class="eyebrow">04 · Herramientas de cálculo</p>
+    <h2>Calculadoras de interferencia</h2>
+    <p style="max-width:55ch">Ingresa los valores reales de tu experimento y obtén los resultados al instante.</p>
+  </div>
+  <div class="calc-grid">
+
+    <!-- CALC 1 -->
+    <div class="calc-card">
+      <h3>Amplitud resultante</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>A₁</label><input type="number" id="c1_a1" value="3" step="0.1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>A₂</label><input type="number" id="c1_a2" value="4" step="0.1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>Desfase δ (rad)</label><input type="number" id="c1_d" value="1.047" step="0.001"></div>
+      <button class="btn-calc" onclick="calcAR()">Calcular</button>
+      <div class="calc-result" id="cr1">A<sub>R</sub> = <strong>—</strong></div>
+    </div>
+
+    <!-- CALC 2 -->
+    <div class="calc-card">
+      <h3>Tipo de interferencia</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>r₁ (m o cualquier unidad)</label><input type="number" id="c2_r1" value="3.2" step="0.01"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>r₂</label><input type="number" id="c2_r2" value="1.6" step="0.01"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>λ (misma unidad)</label><input type="number" id="c2_lam" value="1.6" step="0.01"></div>
+      <button class="btn-calc" onclick="calcType()">Calcular</button>
+      <div class="calc-result" id="cr2"><strong>—</strong></div>
+    </div>
+
+    <!-- CALC 3 -->
+    <div class="calc-card">
+      <h3>Mínimos bocinas (ángulo)</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Frecuencia f (Hz)</label><input type="number" id="c3_f" value="680" step="1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Separación d (m)</label><input type="number" id="c3_d" value="1.0" step="0.01"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>Velocidad del sonido v (m/s)</label><input type="number" id="c3_v" value="343" step="1"></div>
+      <button class="btn-calc" onclick="calcMinAngles()">Calcular</button>
+      <div class="calc-result" id="cr3" style="font-size:.68rem;min-height:50px"><strong>—</strong></div>
+    </div>
+
+    <!-- CALC 4 -->
+    <div class="calc-card">
+      <h3>Frecuencias armónicas</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Longitud de cuerda L (m)</label><input type="number" id="c4_L" value="0.8" step="0.01"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Tensión T (N)</label><input type="number" id="c4_T" value="50" step="0.5"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>Densidad lineal μ (g/m)</label><input type="number" id="c4_mu" value="5" step="0.1"></div>
+      <button class="btn-calc" onclick="calcHarmonics()">Calcular</button>
+      <div class="calc-result" id="cr4" style="font-size:.68rem;min-height:50px"><strong>—</strong></div>
+    </div>
+
+    <!-- CALC 5 -->
+    <div class="calc-card">
+      <h3>Longitud de onda → velocidad</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Frecuencia f (Hz)</label><input type="number" id="c5_f" value="440" step="1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>Velocidad v (m/s)</label><input type="number" id="c5_v" value="343" step="1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>Período T (ms) — opcional</label><input type="number" id="c5_T" value="" step="0.01" placeholder="auto"></div>
+      <button class="btn-calc" onclick="calcWave()">Calcular</button>
+      <div class="calc-result" id="cr5" style="font-size:.68rem;min-height:50px"><strong>—</strong></div>
+    </div>
+
+    <!-- CALC 6 -->
+    <div class="calc-card">
+      <h3>Intensidad resultante (I)</h3>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>I₁ (W/m²)</label><input type="number" id="c6_i1" value="4" step="0.1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.5rem"><label>I₂ (W/m²)</label><input type="number" id="c6_i2" value="4" step="0.1"></div>
+      <div class="calc-input-wrap" style="margin-bottom:.7rem"><label>Desfase δ (rad)</label><input type="number" id="c6_d" value="0" step="0.001"></div>
+      <button class="btn-calc" onclick="calcIntensity()">Calcular</button>
+      <div class="calc-result" id="cr6" style="font-size:.68rem;min-height:50px"><strong>—</strong></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════ CURIOSIDADES ════════════════ -->
+<section class="facts-section" id="curiosidades">
+  <div class="sim-header">
+    <p class="eyebrow">05 · Datos curiosos</p>
+    <h2>Interferencia en la naturaleza y la tecnología</h2>
+  </div>
+  <div class="facts-grid">
+    <div class="fact-card f1">
+      <div class="fact-num">DATO #01</div>
+      <h3>El experimento de la doble rendija</h3>
+      <p>En 1801, Thomas Young demostró la naturaleza ondulatoria de la luz haciendo pasar luz solar por dos rendijas. Las franjas de interferencia que aparecieron en la pantalla confirmaron que la luz se comporta como onda.</p>
+      <span class="fact-tag">ÓPTICA</span>
+    </div>
+    <div class="fact-card f2">
+      <div class="fact-num">DATO #02</div>
+      <h3>LIGO detecta ondas gravitacionales</h3>
+      <p>El interferómetro LIGO usa interferencia de luz láser en brazos de 4 km. En 2015 detectó las primeras ondas gravitacionales midiendo desplazamientos de 1/1000 del diámetro de un protón (≈10⁻¹⁸ m).</p>
+      <span class="fact-tag">ASTROFÍSICA</span>
+    </div>
+    <div class="fact-card f3">
+      <div class="fact-num">DATO #03</div>
+      <h3>Colores en pompas de jabón</h3>
+      <p>Los colores iridiscentes de las burbujas provienen de interferencia de luz en la película delgada. La luz reflejada en la cara exterior e interior interfiere; según el grosor (nanómetros), se refuerzan distintos colores.</p>
+      <span class="fact-tag">ÓPTICA / BIOLOGÍA</span>
+    </div>
+    <div class="fact-card f4">
+      <div class="fact-num">DATO #04</div>
+      <h3>Cancelación activa de ruido</h3>
+      <p>Los audífonos con ANC (Active Noise Cancellation) generan una onda de sonido desfasada exactamente en π radianes respecto al ruido ambiental. La interferencia destructiva reduce el ruido hasta 30 dB.</p>
+      <span class="fact-tag">INGENIERÍA</span>
+    </div>
+    <div class="fact-card f5">
+      <div class="fact-num">DATO #05</div>
+      <h3>Wi-Fi y zonas muertas</h3>
+      <p>Las "zonas muertas" de Wi-Fi en edificios se deben a interferencia destructiva entre la señal directa y los reflejos en paredes. Mover el router unos centímetros puede pasar de 0% a 100% de señal.</p>
+      <span class="fact-tag">TELECOMUNICACIONES</span>
+    </div>
+    <div class="fact-card f6">
+      <div class="fact-num">DATO #06</div>
+      <h3>El efecto Talbot</h3>
+      <p>Cuando una onda plana ilumina una rejilla, la imagen de la rejilla se reproduce a distancias regulares z = 2d²/λ (distancia de Talbot). Es autoimagen por interferencia y se usa en metrología de precisión.</p>
+      <span class="fact-tag">FÍSICA AVANZADA</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ FÓRMULAS ════════════════ -->
+<section class="page" id="formulas">
+  <div class="sim-header">
+    <p class="eyebrow">06 · Cierre matemático</p>
+    <h2>Tabla de fórmulas</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Magnitud</th><th>Fórmula</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>Superposición</td><td>ψᴿ = ψ₁ + ψ₂</td><td>Suma algebraica de perturbaciones en un punto.</td></tr>
+        <tr><td>Onda viajera</td><td>y(x,t) = A·sen(kx−ωt+φ)</td><td>Describe una onda senoidal que avanza.</td></tr>
+        <tr><td>Número de onda</td><td>k = 2π/λ</td><td>Fase por unidad de distancia.</td></tr>
+        <tr><td>Frecuencia angular</td><td>ω = 2πf</td><td>Fase por unidad de tiempo.</td></tr>
+        <tr><td>Desfase por camino</td><td>δ = 2π·Δr/λ</td><td>Diferencia de fase entre dos frentes de onda.</td></tr>
+        <tr><td>Amplitud resultante</td><td>Aᴿ = √(A₁²+A₂²+2A₁A₂cosδ)</td><td>Amplitud al sumar dos ondas coherentes.</td></tr>
+        <tr><td>Intensidad resultante</td><td>I = I₁+I₂+2√(I₁I₂)cosδ</td><td>Intensidad total en función del desfase.</td></tr>
+        <tr><td>Constructiva</td><td>|r₁−r₂| = nλ, n∈ℤ</td><td>Máximos: cresta con cresta.</td></tr>
+        <tr><td>Destructiva</td><td>|r₁−r₂| = (n+½)λ</td><td>Mínimos: cresta con valle.</td></tr>
+        <tr><td>Longitud de onda</td><td>λ = v/f</td><td>Relaciona rapidez, frecuencia y λ.</td></tr>
+        <tr><td>Período</td><td>T = 1/f</td><td>Tiempo de un ciclo completo.</td></tr>
+        <tr><td>Velocidad en cuerda</td><td>v = √(T/μ)</td><td>Depende de tensión T y densidad lineal μ.</td></tr>
+        <tr><td>Onda estacionaria</td><td>y = 2A·sen(kx)·cos(ωt)</td><td>Superposición de dos ondas iguales opuestas.</td></tr>
+        <tr><td>Armónicos en cuerda</td><td>fₙ = n·v/(2L)</td><td>Frecuencias naturales; n=1 es fundamental.</td></tr>
+        <tr><td>Mínimos dos fuentes</td><td>sen(θ) = (n+½)λ/d</td><td>Posición angular de los mínimos.</td></tr>
+        <tr><td>Máximos dos fuentes</td><td>sen(θ) = n·λ/d</td><td>Posición angular de los máximos.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════ GLOSARIO ════════════════ -->
+<section class="page" id="glosario">
+  <div class="sim-header">
+    <p class="eyebrow">07 · Glosario</p>
+    <h2>Palabras clave</h2>
+  </div>
+  <div class="glos-grid">
+    <div class="glos-card"><h3>Interferencia</h3><p>Resultado de superponer dos o más ondas en el mismo punto y tiempo.</p></div>
+    <div class="glos-card"><h3>Superposición</h3><p>La perturbación total es la suma algebraica de perturbaciones individuales.</p></div>
+    <div class="glos-card"><h3>Coherencia</h3><p>Condición en que fuentes mantienen la misma frecuencia y desfase constante.</p></div>
+    <div class="glos-card"><h3>Desfase (δ)</h3><p>Diferencia de fase entre dos ondas al llegar a un mismo punto.</p></div>
+    <div class="glos-card"><h3>Longitud de onda</h3><p>Distancia entre crestas consecutivas o puntos en igual estado de la onda.</p></div>
+    <div class="glos-card"><h3>Nodo</h3><p>Punto donde la amplitud resultante es cero por interferencia destructiva.</p></div>
+    <div class="glos-card"><h3>Antinodo</h3><p>Punto de amplitud máxima por interferencia constructiva continua.</p></div>
+    <div class="glos-card"><h3>Diferencia de camino</h3><p>Δr = |r₁−r₂|; determina si la interferencia es constructiva o destructiva.</p></div>
+    <div class="glos-card"><h3>Armónico</h3><p>Frecuencia natural múltiplo entero de la fundamental: fₙ = n·f₁.</p></div>
+    <div class="glos-card"><h3>Amplitud (A)</h3><p>Desplazamiento máximo respecto a la posición de equilibrio.</p></div>
+    <div class="glos-card"><h3>Número de onda (k)</h3><p>k = 2π/λ. Cuánta fase cambia la onda por unidad de distancia.</p></div>
+    <div class="glos-card"><h3>Resonancia</h3><p>Refuerzo intenso cuando el sistema vibra en su frecuencia natural.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>Interferencia de Ondas · Cuadernillo Interactivo Pro</span>
+  <span>Mariana Alzate · Manuela Foronda · Camila Marín · Eddier Bohórquez</span>
+</footer>
+
+<script>
+const TAU = Math.PI * 2;
+
+// ─── DATA STORES ───
+const dataStores = { A:[], B:[], C:[], D:[] };
+
+function captureA(){
+  const A1=+document.getElementById('amp1').value;
+  const A2=+document.getElementById('amp2').value;
+  const phi=+document.getElementById('phase').value/100;
+  const lam=+document.getElementById('lambda1d').value;
+  const AR=Math.sqrt(A1**2+A2**2+2*A1*A2*Math.cos(phi));
+  const ratio=phi/Math.PI;
+  let tipo=ratio<0.2||ratio>1.8?'Constructiva':ratio>0.9&&ratio<1.1?'Destructiva':'Intermedia';
+  dataStores.A.push({A1,A2,AR:AR.toFixed(2),delta:phi.toFixed(3),lam,tipo});
+  renderDataTable('A',['A1','A2','AR','delta','lam','tipo']);
+}
+function captureB(){
+  const s=window._sensorB;
+  if(!s){alert('Haz clic en el patrón primero.');return;}
+  dataStores.B.push({x:s.x.toFixed(0),y:s.y.toFixed(0),dr:s.dr.toFixed(2),ratio:s.ratio.toFixed(3),tipo:s.tipo});
+  renderDataTable('B',['x','y','dr','ratio','tipo']);
+}
+function captureC(){
+  const f=+document.getElementById('freq').value;
+  const d=+document.getElementById('speakerD').value;
+  const lam=343/f;
+  const ratio=d/lam;
+  const min1=(lam/(2*d))<1?Math.asin(lam/(2*d))*180/Math.PI:null;
+  dataStores.C.push({f,d:d.toFixed(2),lam:(lam*100).toFixed(1),ratio:ratio.toFixed(3),min1:min1?min1.toFixed(2)+'°':'—'});
+  renderDataTable('C',['f','d','lam','ratio','min1']);
+}
+function captureD(){
+  const n=+document.getElementById('harmonic').value;
+  const L=+document.getElementById('cLen').value;
+  const v=+document.getElementById('vel').value;
+  const lamN=2*L/n;
+  const fn=v/lamN;
+  dataStores.D.push({n,L:L.toFixed(2),v,lamN:lamN.toFixed(3),fn:fn.toFixed(2),nodes:n+1});
+  renderDataTable('D',['n','L','v','lamN','fn','nodes']);
+}
+
+function renderDataTable(key,cols){
+  const data=dataStores[key];
+  const wrap=document.getElementById('dt'+key);
+  const tbody=document.getElementById('dtb'+key);
+  wrap.style.display='block';
+  document.getElementById('count'+key).textContent=data.length+' muestras';
+  tbody.innerHTML=data.map((r,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`).join('');
+}
+
+function exportCSV(key){
+  const data=dataStores[key];
+  if(!data.length){alert('Sin datos. Captura mediciones primero.');return;}
+  const cols=Object.keys(data[0]);
+  const csv=[cols.join(','),...data.map(r=>cols.map(c=>r[c]).join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='interferencia_sim'+key+'.csv';
+  a.click();
+}
+
+// ─── CALCULADORAS ───
+function calcAR(){
+  const A1=+document.getElementById('c1_a1').value;
+  const A2=+document.getElementById('c1_a2').value;
+  const d=+document.getElementById('c1_d').value;
+  const AR=Math.sqrt(A1**2+A2**2+2*A1*A2*Math.cos(d));
+  document.getElementById('cr1').innerHTML=`Aᴿ = <strong style="color:var(--cyan)">${AR.toFixed(4)}</strong> (mismas unidades que A₁, A₂)`;
+}
+function calcType(){
+  const r1=+document.getElementById('c2_r1').value;
+  const r2=+document.getElementById('c2_r2').value;
+  const lam=+document.getElementById('c2_lam').value;
+  const dr=Math.abs(r1-r2);
+  const ratio=dr/lam;
+  const nearest=Math.round(ratio);
+  const diff=Math.abs(ratio-nearest);
+  let tipo,col;
+  if(diff<0.12){tipo=`✦ CONSTRUCTIVA (n=${nearest})`;col='var(--mint)'}
+  else if(Math.abs(ratio-(nearest+0.5))<0.12||Math.abs(ratio-(nearest-0.5))<0.12){tipo='✧ DESTRUCTIVA';col='var(--pink)'}
+  else{tipo='≈ INTERMEDIA';col='var(--yellow)'}
+  document.getElementById('cr2').innerHTML=`Δr = <strong>${dr.toFixed(4)}</strong> &nbsp;·&nbsp; Δr/λ = <strong>${ratio.toFixed(4)}</strong><br><strong style="color:${col}">${tipo}</strong>`;
+}
+function calcMinAngles(){
+  const f=+document.getElementById('c3_f').value;
+  const d=+document.getElementById('c3_d').value;
+  const v=+document.getElementById('c3_v').value;
+  const lam=v/f;
+  const mins=[];
+  for(let n=0;n<10;n++){
+    const sinVal=(n+0.5)*lam/d;
+    if(sinVal>=1)break;
+    mins.push(`θ${n+1} = ${(Math.asin(sinVal)*180/Math.PI).toFixed(2)}°`);
+  }
+  document.getElementById('cr3').innerHTML=`λ = <strong>${(lam*100).toFixed(2)} cm</strong> &nbsp; d/λ = <strong>${(d/lam).toFixed(3)}</strong><br>Mínimos: <strong style="color:var(--pink)">${mins.length?mins.join(' &nbsp; '):'ninguno'}</strong>`;
+}
+function calcHarmonics(){
+  const L=+document.getElementById('c4_L').value;
+  const T=+document.getElementById('c4_T').value;
+  const mu=(+document.getElementById('c4_mu').value)/1000;
+  const v=Math.sqrt(T/mu);
+  const f1=v/(2*L);
+  const lines=[`v = √(T/μ) = <strong style="color:var(--cyan)">${v.toFixed(2)} m/s</strong>`];
+  for(let n=1;n<=4;n++) lines.push(`f${n} = ${(n*f1).toFixed(2)} Hz`);
+  document.getElementById('cr4').innerHTML=lines.join(' &nbsp;&nbsp; ');
+}
+function calcWave(){
+  const f=+document.getElementById('c5_f').value;
+  const v=+document.getElementById('c5_v').value;
+  const Tin=document.getElementById('c5_T').value;
+  const lam=v/f;
+  const T=Tin?+Tin/1000:1/f;
+  document.getElementById('cr5').innerHTML=
+    `λ = v/f = <strong style="color:var(--cyan)">${lam.toFixed(4)} m (${(lam*100).toFixed(2)} cm)</strong><br>T = <strong>${(T*1000).toFixed(4)} ms</strong> &nbsp; ω = <strong>${(TAU*f).toFixed(2)} rad/s</strong> &nbsp; k = <strong>${(TAU/lam).toFixed(4)} rad/m</strong>`;
+}
+function calcIntensity(){
+  const I1=+document.getElementById('c6_i1').value;
+  const I2=+document.getElementById('c6_i2').value;
+  const d=+document.getElementById('c6_d').value;
+  const I=I1+I2+2*Math.sqrt(I1*I2)*Math.cos(d);
+  const Imax=I1+I2+2*Math.sqrt(I1*I2);
+  const Imin=I1+I2-2*Math.sqrt(I1*I2);
+  document.getElementById('cr6').innerHTML=
+    `I = <strong style="color:var(--cyan)">${I.toFixed(4)} W/m²</strong><br>Imáx = <strong>${Imax.toFixed(4)}</strong> &nbsp; Imín = <strong>${Imin.toFixed(4)}</strong><br>Visibilidad V = <strong style="color:var(--mint)">${((Imax-Imin)/(Imax+Imin)).toFixed(4)}</strong>`;
+}
+
+// ─── PDF ───
+function openModal(){document.getElementById('pdfModal').classList.add('open')}
+function closeModal(){document.getElementById('pdfModal').classList.remove('open')}
+function doPrint(){closeModal();setTimeout(()=>window.print(),300)}
+
+// ─── HERO CANVAS ───
+(function(){
+  const c=document.getElementById('heroCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  function draw(t){
+    const cx=W/2,cy=H/2,lam=62,d=150;
+    const s1={x:cx-d/2,y:cy},s2={x:cx+d/2,y:cy};
+    const img=ctx.createImageData(W,H),dat=img.data;
+    for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+      const r1=Math.sqrt((x-s1.x)**2+(y-s1.y)**2);
+      const r2=Math.sqrt((x-s2.x)**2+(y-s2.y)**2);
+      const w1=Math.sin(TAU*r1/lam-t)/Math.max(1,r1*.04);
+      const w2=Math.sin(TAU*r2/lam-t)/Math.max(1,r2*.04);
+      const v=Math.tanh((w1+w2)*.85);
+      const i=(y*W+x)*4;
+      if(v>0){dat[i]=0;dat[i+1]=Math.round(220*v);dat[i+2]=Math.round(255*v);}
+      else{const n=-v;dat[i]=Math.round(255*n);dat[i+1]=Math.round(45*n);dat[i+2]=Math.round(120*n);}
+      dat[i+3]=Math.round(230*Math.abs(v));
+    }}
+    ctx.clearRect(0,0,W,H);
+    ctx.putImageData(img,0,0);
+    [s1,s2].forEach((s,i)=>{
+      ctx.beginPath();ctx.arc(s.x,s.y,8,0,TAU);ctx.fillStyle='rgba(0,240,255,.15)';ctx.fill();
+      ctx.beginPath();ctx.arc(s.x,s.y,5,0,TAU);ctx.fillStyle='#00f0ff';ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 11px JetBrains Mono,monospace';
+      ctx.fillText('F'+(i+1),s.x+9,s.y+4);
+    });
+  }
+  function loop(ts){draw(ts*.0022);requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+
+// ─── SIM A: SUPERPOSICIÓN ───
+(function(){
+  const c=document.getElementById('waveCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  function draw(t){
+    ctx.fillStyle='#03050e';ctx.fillRect(0,0,W,H);
+    const A1=+document.getElementById('amp1').value;
+    const A2=+document.getElementById('amp2').value;
+    const phi=+document.getElementById('phase').value/100;
+    const lam=+document.getElementById('lambda1d').value;
+    const k=TAU/lam,spd=.038,mid=H/2,sc=(H*.36)/(A1+A2+1);
+    // grid
+    ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+    for(let y=mid-100;y<=mid+100;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // centre
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
+    ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();ctx.setLineDash([]);
+    // waves
+    [[x=>-A1*Math.sin(k*x-t),'rgba(0,240,255,.7)',1.5,false],
+     [x=>-A2*Math.sin(k*x-t+phi),'rgba(255,45,120,.7)',1.5,false],
+     [x=>-(A1*Math.sin(k*x-t)+A2*Math.sin(k*x-t+phi)),'#ffe500',2.5,true]
+    ].forEach(([fn,col,lw,isSup])=>{
+      if(isSup){
+        ctx.shadowColor='#ffe500';ctx.shadowBlur=8;
+      }
+      ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=lw;
+      for(let x=0;x<=W;x++){const y=mid+fn(x)*sc;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      ctx.stroke();ctx.shadowBlur=0;
+    });
+    // readouts
+    const AR=Math.sqrt(A1**2+A2**2+2*A1*A2*Math.cos(phi));
+    const delta=(phi/Math.PI).toFixed(3);
+    const ratio=phi/Math.PI;
+    let tipo,col;
+    if(ratio<0.15||ratio>1.85){tipo='✦ Constructiva';col='var(--mint)'}
+    else if(ratio>0.88&&ratio<1.12){tipo='✧ Destructiva';col='var(--pink)'}
+    else{tipo='≈ Intermedia';col='var(--yellow)'}
+    document.getElementById('ra_A1').textContent=A1;
+    document.getElementById('ra_A2').textContent=A2;
+    document.getElementById('ra_AR').textContent=AR.toFixed(2);
+    document.getElementById('ra_delta').textContent=delta+'π rad';
+    document.getElementById('ra_type').innerHTML=`<strong class="" style="color:${col}">${tipo}</strong>`;
+    document.getElementById('ra_type').style.color='';
+    document.getElementById('ra_lam').textContent=lam;
+    // legend
+    [['rgba(0,240,255,.9)','Onda 1'],['rgba(255,45,120,.9)','Onda 2'],['#ffe500','Resultante']].forEach(([c,l],i)=>{
+      ctx.strokeStyle=c;ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(14+i*130,16);ctx.lineTo(38+i*130,16);ctx.stroke();
+      ctx.fillStyle=c;ctx.font='11px JetBrains Mono,monospace';
+      ctx.fillText(l,42+i*130,20);
+    });
+  }
+  function loop(ts){draw(ts*.038);requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+
+// ─── SIM B: DOS FUENTES 2D ───
+(function(){
+  const c=document.getElementById('fieldCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  let pointP=null;
+  c.addEventListener('click',e=>{
+    const r=c.getBoundingClientRect();
+    pointP={x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)};
+  });
+  function draw(t){
+    const d=+document.getElementById('sourceGap').value;
+    const lam=+document.getElementById('lambda2d').value;
+    const con=+document.getElementById('contrast').value/100;
+    const mode=document.getElementById('fieldMode').value;
+    const cx=W/2,cy=H/2;
+    const s1={x:cx-d/2,y:cy},s2={x:cx+d/2,y:cy};
+    const img=ctx.createImageData(W,H);const dat=img.data;
+    for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+      const r1=Math.sqrt((x-s1.x)**2+(y-s1.y)**2);
+      const r2=Math.sqrt((x-s2.x)**2+(y-s2.y)**2);
+      let v;
+      if(mode==='static'){
+        const dr=r1-r2;
+        v=Math.cos(TAU*dr/lam)*con;
+      }else{
+        v=Math.tanh((Math.sin(TAU*r1/lam-t)/Math.max(1,r1*.018)+Math.sin(TAU*r2/lam-t)/Math.max(1,r2*.018))*con);
+      }
+      const i=(y*W+x)*4;
+      if(v>0){dat[i]=0;dat[i+1]=Math.round(200*v);dat[i+2]=Math.round(255*v);}
+      else{const n=-v;dat[i]=Math.round(255*n);dat[i+1]=Math.round(55*n);dat[i+2]=Math.round(130*n);}
+      dat[i+3]=255;
+    }}
+    ctx.putImageData(img,0,0);
+    // sources
+    [s1,s2].forEach((s,i)=>{
+      ctx.beginPath();ctx.arc(s.x,s.y,10,0,TAU);ctx.fillStyle='rgba(0,240,255,.12)';ctx.fill();
+      ctx.beginPath();ctx.arc(s.x,s.y,5,0,TAU);ctx.fillStyle='#fff';ctx.fill();
+      ctx.beginPath();ctx.arc(s.x,s.y,3,0,TAU);ctx.fillStyle='#00f0ff';ctx.fill();
+      ctx.fillStyle='rgba(0,240,255,.8)';ctx.font='bold 10px JetBrains Mono,monospace';
+      ctx.fillText('F'+(i+1),s.x+8,s.y-8);
+    });
+    // sensor
+    if(pointP){
+      const r1=Math.sqrt((pointP.x-s1.x)**2+(pointP.y-s1.y)**2);
+      const r2=Math.sqrt((pointP.x-s2.x)**2+(pointP.y-s2.y)**2);
+      const dr=Math.abs(r1-r2),ratio=dr/lam;
+      const nearest=Math.round(ratio),diff=Math.abs(ratio-nearest);
+      let tipo,col;
+      if(diff<0.15){tipo='✦ Constructiva';col='#05ffa1';}
+      else if(Math.abs(ratio-(nearest+.5))<0.15||Math.abs(ratio-(nearest-.5))<0.15){tipo='✧ Destructiva';col='#ff2d78';}
+      else{tipo='≈ Intermedia';col='#ffe500';}
+      window._sensorB={x:pointP.x,y:pointP.y,dr,ratio,tipo};
+      document.getElementById('sensorPanel').innerHTML=`
+        <div class="ritem"><small>Punto P (px)</small><strong>${pointP.x.toFixed(0)}, ${pointP.y.toFixed(0)}</strong></div>
+        <div class="ritem"><small>Δr</small><strong>${dr.toFixed(2)} px</strong></div>
+        <div class="ritem"><small>Δr/λ</small><strong>${ratio.toFixed(3)}</strong></div>
+        <div class="ritem"><small>Tipo</small><strong style="color:${col}">${tipo}</strong></div>`;
+      ctx.strokeStyle=col;ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(pointP.x,pointP.y,9,0,TAU);ctx.stroke();
+      // lines to sources
+      ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      [s1,s2].forEach(s=>{ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(pointP.x,pointP.y);ctx.stroke();});
+      ctx.setLineDash([]);
+    }
+  }
+  function loop(ts){draw(ts*.016);requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+
+// ─── SIM C: BOCINAS ───
+(function(){
+  const c=document.getElementById('speakerCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  const vs=343;
+  function drawScene(){
+    ctx.fillStyle='#03050e';ctx.fillRect(0,0,W,H);
+    const f=+document.getElementById('freq').value;
+    const d=+document.getElementById('speakerD').value;
+    const lx=+document.getElementById('listenerX').value;
+    const lam=vs/f;
+    const scX=W*.55/(lx+.5),scY=Math.min(60,H*.35/Math.max(d,.5));
+    const ox=80,oy=H/2;
+    const sy1=oy-d/2*scY,sy2=oy+d/2*scY;
+    const listPx=ox+lx*scX;
+    // intensity profile at listener
+    for(let py=0;py<H;py++){
+      const posY=(py-oy)/scY;
+      const r1=Math.sqrt(lx**2+(posY-d/2)**2);
+      const r2=Math.sqrt(lx**2+(posY+d/2)**2);
+      const dr=Math.abs(r1-r2);
+      const intensity=(1+Math.cos(TAU*dr/lam))/2;
+      ctx.fillStyle=`rgba(0,240,255,${intensity*.75})`;
+      ctx.fillRect(listPx-5,py,10,1);
+    }
+    // grid dashes
+    ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+    for(let x=ox;x<listPx;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    // speakers
+    [[ox,sy1,'S1'],[ox,sy2,'S2']].forEach(([sx,sy,lbl])=>{
+      ctx.fillStyle='rgba(0,240,255,.85)';ctx.fillRect(sx-10,sy-18,20,36);
+      ctx.fillStyle='#04040e';ctx.font='bold 9px JetBrains Mono,monospace';ctx.textAlign='center';
+      ctx.fillText(lbl,sx,sy+4);ctx.textAlign='left';
+    });
+    // separator
+    ctx.strokeStyle='rgba(0,240,255,.3)';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+    ctx.beginPath();ctx.moveTo(ox,sy1);ctx.lineTo(ox,sy2);ctx.stroke();ctx.setLineDash([]);
+    // d label
+    ctx.fillStyle='rgba(0,240,255,.6)';ctx.font='10px JetBrains Mono,monospace';
+    ctx.fillText('d='+d.toFixed(2)+'m',ox+16,oy);
+    // listener
+    ctx.beginPath();ctx.arc(listPx,oy,11,0,TAU);ctx.fillStyle='rgba(255,229,0,.15)';ctx.fill();
+    ctx.beginPath();ctx.arc(listPx,oy,5.5,0,TAU);ctx.fillStyle='#ffe500';ctx.fill();
+    ctx.strokeStyle='rgba(255,229,0,.4)';ctx.lineWidth=1;
+    [[ox,sy1],[ox,sy2]].forEach(([sx,sy])=>{ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(listPx,oy);ctx.stroke();});
+    ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='10px JetBrains Mono,monospace';
+    ctx.fillText('x='+lx.toFixed(2)+'m',ox+10,H-10);
+    // readouts
+    const firstMin=(lam/(2*d))<1?Math.asin(lam/(2*d)):null;
+    const firstMax=d>lam?(Math.asin(lam/d)*180/Math.PI):null;
+    let nMins=0;for(let n=0;n<20;n++){if((n+.5)*lam/d>=1)break;nMins++;}
+    document.getElementById('rc_lam').textContent=(lam*100).toFixed(2)+' cm';
+    document.getElementById('rc_ratio').textContent=(d/lam).toFixed(3);
+    document.getElementById('rc_min1').textContent=firstMin?(firstMin*180/Math.PI).toFixed(2)+'°':'—';
+    document.getElementById('rc_max1').textContent=firstMax?firstMax.toFixed(2)+'°':'—';
+    document.getElementById('rc_nmin').textContent=nMins;
+  }
+  function drawPolar(){
+    ctx.fillStyle='#03050e';ctx.fillRect(0,0,W,H);
+    const f=+document.getElementById('freq').value;
+    const d=+document.getElementById('speakerD').value;
+    const lam=vs/f;
+    const cx=W/2,cy=H/2,R=Math.min(cx,cy)*.82;
+    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+    [.25,.5,.75,1].forEach(r=>{ctx.beginPath();ctx.arc(cx,cy,R*r,0,TAU);ctx.stroke();});
+    [0,30,60,90,120,150].forEach(deg=>{
+      const rad=deg*Math.PI/180;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+R*Math.cos(rad),cy+R*Math.sin(rad));
+      ctx.lineTo(cx-R*Math.cos(rad),cy-R*Math.sin(rad));
+      ctx.stroke();
+    });
+    ctx.strokeStyle='var(--cyan)';ctx.lineWidth=2;
+    ctx.shadowColor='var(--cyan)';ctx.shadowBlur=6;
+    ctx.beginPath();
+    for(let i=0;i<=720;i++){
+      const theta=(i-360)*Math.PI/360;
+      const sinT=Math.sin(theta);
+      const arg=Math.PI*d*sinT/lam;
+      const intensity=Math.abs(arg)<1e-9?1:Math.cos(arg)**2; // simplified 2-source
+      const r=R*intensity;
+      const x=cx+r*Math.cos(Math.PI/2-theta);
+      const y=cy-r*Math.sin(Math.PI/2-theta);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='center';
+    ctx.fillText(`f=${f}Hz  d=${d}m  λ=${(lam*100).toFixed(1)}cm`,cx,H-14);
+  }
+  function loop(){
+    const v=document.getElementById('speakerView').value;
+    if(v==='polar')drawPolar();
+    else drawScene();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+// ─── SIM D: ONDA ESTACIONARIA ───
+(function(){
+  const c=document.getElementById('standingCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  function draw(t){
+    ctx.fillStyle='#03050e';ctx.fillRect(0,0,W,H);
+    const n=+document.getElementById('harmonic').value;
+    const A=+document.getElementById('hamp').value;
+    const v=+document.getElementById('vel').value;
+    const L=+document.getElementById('cLen').value;
+    const lamN=2*L/n;
+    const fn=v/lamN;
+    const omega=TAU*fn;
+    const k=TAU/lamN;
+    const mid=H/2;
+    const sc=(H*.38)/(A+1);
+    const pxL=W*.12,pxR=W*.88;
+    const pxScale=(pxR-pxL)/L;
+    // grid
+    ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+    for(let y=mid-90;y<=mid+90;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // centre
+    ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+    ctx.beginPath();ctx.moveTo(pxL,mid);ctx.lineTo(pxR,mid);ctx.stroke();ctx.setLineDash([]);
+    // envelope
+    ctx.strokeStyle='rgba(0,240,255,.15)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    [1,-1].forEach(sign=>{
+      ctx.beginPath();
+      for(let px=pxL;px<=pxR;px++){
+        const x=(px-pxL)/pxScale;
+        const y=mid+sign*2*A*Math.abs(Math.sin(k*x))*sc;
+        px===pxL?ctx.moveTo(px,y):ctx.lineTo(px,y);
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    // wave 1 (rightward)
+    ctx.beginPath();ctx.strokeStyle='rgba(0,240,255,.5)';ctx.lineWidth=1.2;
+    for(let px=pxL;px<=pxR;px++){
+      const x=(px-pxL)/pxScale;
+      const y=mid-A*Math.sin(k*x-omega*t)*sc;
+      px===pxL?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke();
+    // wave 2 (leftward)
+    ctx.beginPath();ctx.strokeStyle='rgba(255,45,120,.5)';ctx.lineWidth=1.2;
+    for(let px=pxL;px<=pxR;px++){
+      const x=(px-pxL)/pxScale;
+      const y=mid-A*Math.sin(k*x+omega*t)*sc;
+      px===pxL?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke();
+    // resultant
+    ctx.beginPath();ctx.strokeStyle='#ffe500';ctx.lineWidth=2.5;
+    ctx.shadowColor='#ffe500';ctx.shadowBlur=8;
+    for(let px=pxL;px<=pxR;px++){
+      const x=(px-pxL)/pxScale;
+      const y=mid-2*A*Math.sin(k*x)*Math.cos(omega*t)*sc;
+      px===pxL?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke();ctx.shadowBlur=0;
+    // nodes markers
+    ctx.fillStyle='rgba(255,45,120,.9)';
+    for(let i=0;i<=n;i++){
+      const xNode=i*L/n;
+      const px=pxL+xNode*pxScale;
+      ctx.beginPath();ctx.arc(px,mid,4.5,0,TAU);ctx.fill();
+    }
+    // antinodes markers
+    ctx.fillStyle='rgba(5,255,161,.9)';
+    for(let i=0;i<n;i++){
+      const xAnti=(i+.5)*L/n;
+      const px=pxL+xAnti*pxScale;
+      ctx.beginPath();ctx.arc(px,mid,4.5,0,TAU);ctx.fill();
+    }
+    // fixed ends
+    [[pxL,'F'],[pxR,'F']].forEach(([px,lbl])=>{
+      ctx.fillStyle='rgba(255,255,255,.6)';
+      ctx.fillRect(px-3,mid-35,6,70);
+    });
+    // legend
+    [['rgba(0,240,255,.7)','Onda →'],['rgba(255,45,120,.7)','Onda ←'],['#ffe500','Resultante'],
+     ['rgba(255,45,120,.9)','Nodos'],['rgba(5,255,161,.9)','Antinodos']].forEach(([col,lbl],i)=>{
+      const row=Math.floor(i/3),col2=i%3;
+      if(i<3){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12+col2*135,16+row*18);ctx.lineTo(32+col2*135,16+row*18);ctx.stroke();}
+      else{ctx.fillStyle=col;ctx.beginPath();ctx.arc(22+(i-3)*140,16+row*18,4,0,TAU);ctx.fill();}
+      ctx.fillStyle=col;ctx.font='10px JetBrains Mono,monospace';ctx.fillText(lbl,36+col2*135+(i>=3?(i-3)*140-col2*135:0),20+row*18);
+    });
+    // readouts
+    document.getElementById('rd_n').textContent=n;
+    document.getElementById('rd_lam').textContent=(lamN).toFixed(3)+' m';
+    document.getElementById('rd_fn').textContent=fn.toFixed(2);
+    document.getElementById('rd_nodes').textContent=n+1;
+    document.getElementById('rd_anodes').textContent=n;
+    document.getElementById('rd_eq').textContent=`2A·sen(${k.toFixed(2)}x)·cos(${omega.toFixed(1)}t)`;
+  }
+  function loop(ts){draw(ts*.001);requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+
+// init calcs on load
+window.addEventListener('load',()=>{calcAR();calcType();calcMinAngles();calcHarmonics();calcWave();calcIntensity();});
+</script>
+</body>
+</html>
